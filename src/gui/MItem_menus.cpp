@@ -182,7 +182,7 @@ MI_TOOLHEAD_SETTINGS::MI_TOOLHEAD_SETTINGS()
         is_enabled_t::yes, is_hidden_t::no, expands_t::yes) {
 }
 
-void MI_TOOLHEAD_SETTINGS::click(IWindowMenu &) {
+void open_toolhead_settings_screen() {
     ScreenFactory::Creator screen = ScreenFactory::Screen<ScreenToolheadDetail>;
 
 #if HAS_TOOLCHANGER()
@@ -192,6 +192,10 @@ void MI_TOOLHEAD_SETTINGS::click(IWindowMenu &) {
 #endif
 
     Screens::Access()->Open(screen);
+}
+
+void MI_TOOLHEAD_SETTINGS::click(IWindowMenu &) {
+    open_toolhead_settings_screen();
 }
 
 #if HAS_CHAMBER_FILTRATION_API()

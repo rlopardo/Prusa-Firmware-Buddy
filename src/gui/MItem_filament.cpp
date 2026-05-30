@@ -3,6 +3,7 @@
  */
 
 #include "MItem_filament.hpp"
+#include "MItem_menus.hpp"
 #include "sound.hpp"
 #include "marlin_client.hpp"
 #include "ScreenHandler.hpp"
@@ -43,6 +44,17 @@
 }
 #endif
 
+static bool start_filament_unload() {
+#if HAS_TOOLCHANGER()
+    if (show_tool_selector_dialog() == ToolBox::DialogResult::Return) {
+        return false;
+    }
+#endif
+    marlin_client::gcode("M702 W2"); // unload with return option
+    Sound_Stop(); // TODO what is Sound_Stop(); doing here?
+    return true;
+}
+
 /*****************************************************************************/
 // MI_LOAD
 MI_LOAD::MI_LOAD()
@@ -66,14 +78,37 @@ MI_UNLOAD::MI_UNLOAD()
     : IWindowMenuItem(_(label)) {}
 
 void MI_UNLOAD::click(IWindowMenu &) {
-#if HAS_TOOLCHANGER()
-    if (show_tool_selector_dialog() == ToolBox::DialogResult::Return) {
+    start_filament_unload();
+}
+
+/*****************************************************************************/
+// MI_NOZZLE_CHANGE
+#if HAS_NOZZLE_CHANGE_SHORTCUT()
+MI_NOZZLE_CHANGE::MI_NOZZLE_CHANGE()
+    : IWindowMenuItem(_(label), nullptr, is_enabled_t::yes, is_hidden_t::no, expands_t::yes) {}
+
+void MI_NOZZLE_CHANGE::click(IWindowMenu &) {
+    static constexpr PhaseResponses unload_responses = { Response::Unload, Response::Skip, Response::Cancel, Response::_none };
+
+    const Response unload_response = MsgBoxQuestion(_("Unload filament before changing the nozzle?"), unload_responses, 2);
+
+    switch (unload_response) {
+    case Response::Unload:
+        start_filament_unload();
+        return;
+    case Response::Skip:
+        break;
+    case Response::Cancel:
+    default:
         return;
     }
-#endif
-    marlin_client::gcode("M702 W2"); // unload with return option
-    Sound_Stop(); // TODO what is Sound_Stop(); doing here?
+
+    // Open the destination screen first so the warning dismisses back into it,
+    // not back into the filament menu.
+    open_toolhead_settings_screen();
+    MsgBoxWarning(_("Before removing the nozzle, loosen both thumb screws.\n\nRemoving the nozzle while it is clamped can damage the nozzle or printhead."), Responses_Ok);
 }
+#endif
 
 /*****************************************************************************/
 // MI_CHANGE

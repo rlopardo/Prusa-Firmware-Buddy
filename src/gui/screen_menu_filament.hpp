@@ -11,7 +11,11 @@
 
 using ScreenMenuFilament__ = ScreenMenu<GuiDefaults::MenuFooter,
     MI_RETURN,
-    MI_LOAD, MI_UNLOAD, MI_CHANGE,
+    MI_LOAD, MI_UNLOAD,
+#if HAS_NOZZLE_CHANGE_SHORTCUT()
+    MI_NOZZLE_CHANGE,
+#endif
+    MI_CHANGE,
     MI_PURGE,
 #if HAS_TOOLCHANGER()
     MI_CHANGEALL,

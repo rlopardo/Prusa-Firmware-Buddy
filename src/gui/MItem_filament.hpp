@@ -6,6 +6,12 @@
 
 #include <i_window_menu_item.hpp>
 #include <i18n.h>
+#include <option/has_gui.h>
+#include <option/has_hotend_type_support.h>
+#include <option/has_nextruder.h>
+#include <option/has_xlcd.h>
+
+#define HAS_NOZZLE_CHANGE_SHORTCUT() (HAS_GUI() && HAS_XLCD() && HAS_NEXTRUDER() && HAS_HOTEND_TYPE_SUPPORT())
 
 class MI_LOAD : public IWindowMenuItem {
     constexpr static const char *const label = N_("Load Filament");
@@ -23,6 +29,16 @@ public:
     MI_UNLOAD();
     virtual void click(IWindowMenu &) override;
 };
+
+#if HAS_NOZZLE_CHANGE_SHORTCUT()
+class MI_NOZZLE_CHANGE : public IWindowMenuItem {
+    constexpr static const char *const label = N_("Nozzle Change");
+
+public:
+    MI_NOZZLE_CHANGE();
+    virtual void click(IWindowMenu &) override;
+};
+#endif
 
 class MI_CHANGE : public IWindowMenuItem {
     constexpr static const char *const label = N_("Change Filament");

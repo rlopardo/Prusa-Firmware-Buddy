@@ -19,6 +19,8 @@
 
 #include <option/has_esp.h>
 
+void open_toolhead_settings_screen();
+
 class MI_SCREEN_BASE : public IWindowMenuItem {
 protected:
     // Two constructors for flash saving (so that we don't need to pass that many parameters)
